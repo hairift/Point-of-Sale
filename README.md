@@ -85,6 +85,16 @@ Seluruh tangkapan layar di bawah diambil langsung dari jendela aplikasi `Nexora.
 
 ## Instalasi dan Menjalankan Aplikasi
 
+### Instalasi Cepat Siap Pakai (Tinggal Klik)
+
+Unduh pemasang resmi sesuai sistem operasi komputer kasir Anda di halaman [Releases](https://github.com/hairift/Point-of-Sale/releases):
+
+- **Windows 10/11 (x64 & ARM64)**: Unduh `Nexora-Setup-v1.1.0-win-x64.exe` -> klik dua kali -> ikuti wizard Setup, setujui lisensi GNU AGPL-3.0, dan jalankan langsung dari ikon Desktop atau Menu Mulai.
+- **Linux (Ubuntu/Debian/Mint/Fedora/Arch)**: Unduh `nexora_1.1.0_amd64.deb` (klik dua kali / `sudo apt install ./nexora_1.1.0_amd64.deb`) atau `Nexora-v1.1.0-linux-x64.AppImage` (jadikan executable lalu klik dua kali) atau `Nexora-Installer-v1.1.0-linux-x64.tar.gz` (`./install-nexora.sh`).
+- **macOS (Apple Silicon M1-M4 & Intel)**: Unduh `Nexora-v1.1.0-macOS-arm64.dmg` (atau `macOS-x64.dmg`), buka DMG lalu seret **NEXORA.app** ke **Applications**.
+
+Langkah lengkap mengatasi SmartScreen/Gatekeeper serta persiapan menuju operasional produksi kasir dijelaskan pada [Panduan Instalasi & Persiapan Produksi](docs/PANDUAN_INSTALASI.md).
+
 ### Menjalankan dari Kode Sumber
 
 Prasyarat: **.NET 8.0 SDK**.

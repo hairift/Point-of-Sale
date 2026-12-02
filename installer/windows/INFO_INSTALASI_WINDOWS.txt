@@ -1,0 +1,20 @@
+SELAMAT DATANG DI INSTALASI NEXORA POINT OF SALE
+
+NEXORA adalah sistem kasir (Point of Sale) dan manajemen bisnis terpadu
+berbasis desktop yang beroperasi secara luring penuh (offline-first).
+Aplikasi ini tidak memerlukan koneksi internet, akun cloud, maupun
+biaya langganan.
+
+KEAMANAN & PENYIMPANAN DATA LOKAL
+- Basis data transaksi toko dienkripsi otomatis memakai SQLCipher AES-256.
+- Lokasi data tersimpan aman pada folder profil pengguna Windows:
+  %LOCALAPPDATA%\NEXORA\
+- Anda dapat membuat cadangan terenkripsi (.nxbackup) kapan saja melalui
+  menu Pengaturan -> Cadangan & Pemulihan.
+
+AKUN DEMO AWAL (SEGERA UBAH PIN SETELAH MASUK)
+- Pemilik (Akses Penuh) : OWNER01   |   PIN : 123456
+- Kasir Utama           : KASIR01   |   PIN : 112233
+
+DOKUMENTASI & KODE SUMBER
+https://github.com/hairift/Point-of-Sale

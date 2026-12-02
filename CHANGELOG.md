@@ -2,6 +2,21 @@
 
 Format penulisan mengacu pada konvensi rilis terstruktur berdasarkan tanggal rilis resmi.
 
+## [1.1.0] - 2026-12-02
+
+### Ditambahkan
+- Paket pemasang siap pakai lintas sistem operasi untuk pengguna akhir:
+  - **Windows Setup `.exe`** (`installer/windows/nexora-setup.iss`) berbasis Inno Setup 6 lengkap dengan layar sambutan, penerimaan lisensi GNU AGPL-3.0, informasi akun awal, pintasan Desktop & Menu Mulai, opsi instalasi per pengguna tanpa admin, serta pencopotan pemasangan bersih (`Uninstaller`).
+  - **Skrip pemasang Windows ZIP portabel** (`installer/windows/Install-Nexora.ps1`) sebagai alternatif satu klik untuk arsip portabel.
+  - **Paket Linux Multi-Distro** (`installer/linux/build-deb.sh`, `build-appimage.sh`, `install-nexora.sh`, `uninstall-nexora.sh`, `nexora.desktop`) untuk distribusi `.deb` (`amd64`/`arm64`), `.AppImage` portabel, dan tarball pemasang otomatis.
+  - **Paket macOS** (`installer/macos/Info.plist`, `build-dmg.sh`, `install-macos.sh`) untuk membangun bundel `NEXORA.app` dan disk image `.dmg` (`arm64` Apple Silicon & `x64` Intel) dengan penandatanganan ad-hoc.
+- Ikon aplikasi multi-platform resmi NEXORA (`nexora.ico`, `nexora-256.png`, `nexora-icon-{128,256,512}.png`, `nexora.icns`) yang tersemat pada biner eksekusi Windows maupun jendela desktop Avalonia.
+- Alur otomatisasi CI & Rilis Multi-OS GitHub Actions (`.github/workflows/ci-release.yml`) untuk menguji pada `ubuntu-latest` dan `windows-latest` serta menerbitkan artefak Windows, Linux, dan macOS beserta checksum `SHA256SUMS.txt`.
+
+### Diperbaiki
+- Perluasan pencarian font TrueType sistem lintas-platform pada `ResolverFontPdfNexora` (`src/Nexora.Reporting`) agar ekspor PDF laporan dan struk berjalan mulus di berbagai distro Linux (`DejaVu`, `Liberation`, `Noto`, `Ubuntu`, `FreeSans`) maupun macOS (`Arial.ttf`, `Arial Bold.ttf`, `Courier New.ttf`).
+- Dokumentasi lengkap persiapan produksi kasir bagi pengguna awam di `docs/PANDUAN_INSTALASI.md` dan `README.md`.
+
 ## [1.0.0] - 2026-12-02
 
 ### Ditambahkan

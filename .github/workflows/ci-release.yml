@@ -1,0 +1,217 @@
+name: CI & Rilis Multi-OS NEXORA
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verifikasi:
+    name: Uji Unit, Integrasi & Dependensi (${{ matrix.os }})
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Siapkan .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Pasang font TrueType untuk pengujian PDF (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+
+      - name: Pulihkan paket NuGet
+        run: dotnet restore Nexora.sln
+
+      - name: Bangun dan jalankan seluruh pengujian
+        run: dotnet test Nexora.sln -c Release --no-restore --verbosity normal
+
+      - name: Pindai kerentanan paket NuGet
+        run: |
+          dotnet list Nexora.sln package --vulnerable --include-transitive
+
+  paket-windows:
+    name: Bangun Pemasang Windows (.exe & .zip)
+    needs: verifikasi
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Siapkan .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Pastikan Inno Setup 6 tersedia
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Publikasi & kompilasi installer Windows (x64 & arm64)
+        shell: pwsh
+        run: |
+          $versi = "${{ github.ref_name }}".TrimStart('v')
+          .\installer\build-all.ps1 -Version $versi -Targets @("win-x64", "win-arm64")
+
+      - name: Unggah artefak Windows sementara
+        uses: actions/upload-artifact@v4
+        with:
+          name: artefak-windows
+          path: |
+            dist/Nexora-Setup-*.exe
+            dist/Nexora-Portable-*.zip
+
+  paket-linux:
+    name: Bangun Pemasang Linux (.deb, .AppImage & .tar.gz)
+    needs: verifikasi
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Siapkan .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Pasang utilitas paket desktop & Debian
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils
+
+      - name: Publikasi & kemas Linux x64 (.deb, .AppImage, .tar.gz) dan arm64 (.deb, .tar.gz)
+        run: |
+          set -euo pipefail
+          VERSI="${GITHUB_REF_NAME#v}"
+          chmod +x installer/linux/*.sh
+          mkdir -p dist publish
+
+          for RID in linux-x64 linux-arm64; do
+            dotnet publish src/Nexora.Desktop/Nexora.Desktop.csproj \
+              -c Release \
+              -r "$RID" \
+              --self-contained true \
+              -p:PublishSingleFile=false \
+              -p:PublishTrimmed=false \
+              -p:Version="$VERSI" \
+              -o "publish/$RID"
+
+            DEB_ARCH="amd64"
+            [ "$RID" = "linux-arm64" ] && DEB_ARCH="arm64"
+            ./installer/linux/build-deb.sh "$VERSI" "$DEB_ARCH" "publish/$RID" "dist"
+
+            STAGE="publish/stage-$RID"
+            mkdir -p "$STAGE/app"
+            cp -a "publish/$RID/." "$STAGE/app/"
+            chmod +x "$STAGE/app/Nexora.Desktop"
+            cp installer/linux/install-nexora.sh installer/linux/uninstall-nexora.sh installer/linux/nexora.desktop src/Nexora.Desktop/Assets/nexora-256.png LICENSE THIRD_PARTY_LICENSES.md ASSETS_LICENSES.md "$STAGE/"
+            tar -czf "dist/Nexora-Installer-v${VERSI}-${RID}.tar.gz" -C "$STAGE" .
+          done
+
+          ./installer/linux/build-appimage.sh "$VERSI" "x86_64" "publish/linux-x64" "dist"
+
+      - name: Unggah artefak Linux sementara
+        uses: actions/upload-artifact@v4
+        with:
+          name: artefak-linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+            dist/*.tar.gz
+
+  paket-macos:
+    name: Bangun Pemasang macOS (.dmg & .app)
+    needs: verifikasi
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Siapkan .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publikasi & buat berkas .dmg macOS (arm64 & x64)
+        run: |
+          set -euo pipefail
+          VERSI="${GITHUB_REF_NAME#v}"
+          chmod +x installer/macos/*.sh
+          mkdir -p dist publish
+
+          for ARCH in arm64 x64; do
+            RID="osx-$ARCH"
+            dotnet publish src/Nexora.Desktop/Nexora.Desktop.csproj \
+              -c Release \
+              -r "$RID" \
+              --self-contained true \
+              -p:PublishSingleFile=false \
+              -p:PublishTrimmed=false \
+              -p:Version="$VERSI" \
+              -o "publish/$RID"
+
+            ./installer/macos/build-dmg.sh "$VERSI" "$ARCH" "publish/$RID" "dist"
+          done
+
+      - name: Unggah artefak macOS sementara
+        uses: actions/upload-artifact@v4
+        with:
+          name: artefak-macos
+          path: dist/*.dmg
+
+  publikasi-rilis:
+    name: Terbitkan Rilis GitHub Multi-Platform
+    needs: [paket-windows, paket-linux, paket-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unduh seluruh artefak installer
+        uses: actions/download-artifact@v4
+        with:
+          path: semua-artefak
+          merge-multiple: true
+
+      - name: Buat daftar checksum SHA-256
+        run: |
+          cd semua-artefak
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Buat atau perbarui GitHub Release resmi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          NOTES="Rilis resmi NEXORA Point of Sale ${TAG} dengan paket pemasang siap pakai untuk Windows (.exe Setup Wizard), Linux (.deb, .AppImage, .tar.gz), dan macOS (.dmg).\n\nAkun awal bawaan:\n- Pemilik (OWNER01): PIN 123456\n- Kasir (KASIR01): PIN 112233\n\nSeluruh paket berlisensi GNU AGPL-3.0 dan berjalan luring penuh (offline-first)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" semua-artefak/* --clobber
+          else
+            gh release create "$TAG" semua-artefak/* \
+              --title "NEXORA Enterprise POS ${TAG} (Windows, Linux, macOS)" \
+              --notes "$(printf '%b' "$NOTES")"
+          fi

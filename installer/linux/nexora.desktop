@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Point of Sale
+GenericName=Enterprise Point of Sale
+Comment=Platform kasir dan manajemen toko luring-pertama (offline-first)
+Exec=/opt/nexora/Nexora.Desktop
+Icon=nexora
+Terminal=false
+Categories=Office;Finance;
+StartupNotify=true
+StartupWMClass=Nexora.Desktop
+Keywords=pos;kasir;penjualan;inventori;toko;restoran;

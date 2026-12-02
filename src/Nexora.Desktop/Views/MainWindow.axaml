@@ -6,6 +6,7 @@
         x:Class="Nexora.Desktop.Views.MainWindow"
         x:DataType="vm:ViewModelUtama"
         Title="NEXORA: Enterprise Point of Sale"
+        Icon="/Assets/nexora.ico"
         Width="1360"
         Height="860"
         MinWidth="960"
