@@ -24,7 +24,9 @@ mkdir -p \
   "$PKG_ROOT/usr/share/doc/nexora"
 
 cp -a "$PUBLISH_DIR/." "$PKG_ROOT/opt/nexora/"
-chmod +x "$PKG_ROOT/opt/nexora/Nexora.Desktop"
+find "$PKG_ROOT/opt/nexora" -type f ! -name "Nexora.Desktop" -exec chmod 0644 {} +
+find "$PKG_ROOT/opt/nexora" -type f -name "*.so*" -exec chmod 0755 {} +
+chmod 0755 "$PKG_ROOT/opt/nexora/Nexora.Desktop"
 
 ln -s /opt/nexora/Nexora.Desktop "$PKG_ROOT/usr/bin/nexora"
 cp "$AKAR_REPO/installer/linux/nexora.desktop" "$PKG_ROOT/usr/share/applications/nexora.desktop"

@@ -205,13 +205,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           NOTES="Rilis resmi NEXORA Point of Sale ${TAG} dengan paket pemasang siap pakai untuk Windows (.exe Setup Wizard), Linux (.deb, .AppImage, .tar.gz), dan macOS (.dmg).\n\nAkun awal bawaan:\n- Pemilik (OWNER01): PIN 123456\n- Kasir (KASIR01): PIN 112233\n\nSeluruh paket berlisensi GNU AGPL-3.0 dan berjalan luring penuh (offline-first)."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" semua-artefak/* --clobber
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" semua-artefak/* --repo "$REPO" --clobber
           else
             gh release create "$TAG" semua-artefak/* \
+              --repo "$REPO" \
               --title "NEXORA Enterprise POS ${TAG} (Windows, Linux, macOS)" \
               --notes "$(printf '%b' "$NOTES")"
           fi

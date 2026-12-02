@@ -17,7 +17,9 @@ APPDIR="$STAGING/Nexora.AppDir"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/256x256/apps" "$APPDIR/usr/share/doc/nexora"
 
 cp -a "$PUBLISH_DIR/." "$APPDIR/usr/bin/"
-chmod +x "$APPDIR/usr/bin/Nexora.Desktop"
+find "$APPDIR/usr/bin" -type f ! -name "Nexora.Desktop" -exec chmod 0644 {} +
+find "$APPDIR/usr/bin" -type f -name "*.so*" -exec chmod 0755 {} +
+chmod 0755 "$APPDIR/usr/bin/Nexora.Desktop"
 cp "$AKAR_REPO/assets/branding/nexora-icon-256.png" "$APPDIR/nexora.png"
 cp "$AKAR_REPO/assets/branding/nexora-icon-256.png" "$APPDIR/.DirIcon"
 cp "$AKAR_REPO/assets/branding/nexora-icon-256.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/nexora.png"
