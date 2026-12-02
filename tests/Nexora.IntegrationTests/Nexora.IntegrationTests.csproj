@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AssemblyName>Nexora.IntegrationTests</AssemblyName>
+    <RootNamespace>Nexora.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nexora.Domain\Nexora.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Application\Nexora.Application.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Persistence\Nexora.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Security\Nexora.Security.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Hardware\Nexora.Hardware.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Reporting\Nexora.Reporting.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Infrastructure\Nexora.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Nexora.Desktop\Nexora.Desktop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.23" />
+  </ItemGroup>
+</Project>

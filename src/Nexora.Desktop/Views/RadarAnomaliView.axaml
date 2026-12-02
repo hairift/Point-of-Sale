@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             x:Class="Nexora.Desktop.Views.RadarAnomaliView"
+             x:DataType="vm:ViewModelRadarAnomali">
+  <StackPanel Spacing="10">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="Radar Anomali Operasional Kasir &amp; Jejak Audit" Classes="judul-halaman" />
+        <TextBlock Text="Sistem pendukung keputusan berbasis bukti lokal. Peringatan bukan tuduhan otomatis dan catatan audit tidak pernah dihapus." Classes="label-kecil" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="primer" Content="Pindai Anomali Sekarang" Command="{Binding JalankanPemindaianSekarangCommand}" />
+    </Grid>
+
+    <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+      <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" />
+    </Border>
+
+    <TabControl>
+      <TabItem Header="Peringatan &amp; Investigasi">
+        <Grid ColumnDefinitions="*,390" Margin="0,10,0,0">
+          <Border Grid.Column="0" Classes="kartu" Margin="0,0,12,0">
+            <DataGrid ItemsSource="{Binding DaftarPeringatan}" SelectedItem="{Binding PeringatanTerpilih}" Height="460" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Skor" Binding="{Binding SkorRisiko}" Width="60" />
+                <DataGridTextColumn Header="Tingkat" Binding="{Binding TingkatRisiko}" Width="85" />
+                <DataGridTextColumn Header="Kasir" Binding="{Binding NamaKasirSnapshot}" Width="120" />
+                <DataGridTextColumn Header="Indikasi Anomali" Binding="{Binding JudulAnomali}" Width="*" />
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusInvestigasi}" Width="125" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+
+          <Border Grid.Column="1" Classes="kartu">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Bukti &amp; Catatan Investigasi" Classes="subjudul" />
+              <TextBlock Text="{Binding PeringatanTerpilih.JudulAnomali, FallbackValue='Pilih peringatan di sebelah kiri untuk meninjau bukti lengkap.'}" FontWeight="Bold" TextWrapping="Wrap" />
+              <Border Background="{DynamicResource BrushLatarKanvas}" CornerRadius="6" Padding="10" MinHeight="120">
+                <TextBlock Text="{Binding PeringatanTerpilih.PenjelasanBukti, FallbackValue='Penjelasan alasan aturan radar terpicu akan muncul di sini.'}" TextWrapping="Wrap" FontSize="13" />
+              </Border>
+              <TextBox Classes="input-nexora" Text="{Binding CatatanInvestigasiInput}" Watermark="Catatan investigasi supervisor/manajer..." Height="76" AcceptsReturn="True" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0" Classes="sekunder" Content="Tandai Positif Palsu" Command="{Binding TandaiPositifPalsuCommand}" Margin="0,0,4,0" />
+                <Button Grid.Column="1" Classes="bahaya" Content="Konfirmasi Insiden" Command="{Binding TandaiInvestigasiTerkonfirmasiCommand}" Margin="4,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Linimasa Kasir &amp; Aturan">
+        <Grid ColumnDefinitions="*,*" Margin="0,10,0,0">
+          <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="Linimasa Aktivitas Kasir:" Classes="subjudul" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding DaftarKasir}" SelectedItem="{Binding KasirLinimasaDipilih}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaLengkap}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <DataGrid ItemsSource="{Binding LinimasaKasir}" Height="410" IsReadOnly="True" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Waktu" Binding="{Binding WaktuUtc, StringFormat='{}{0:dd/MM HH:mm}'}" Width="105" />
+                  <DataGridTextColumn Header="Sumber" Binding="{Binding Sumber}" Width="110" />
+                  <DataGridTextColumn Header="Aktivitas" Binding="{Binding Judul}" Width="160" />
+                  <DataGridTextColumn Header="Rincian" Binding="{Binding Detail}" Width="*" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Konfigurasi Ambang Batas Deteksi" Classes="subjudul" />
+              <DataGrid ItemsSource="{Binding DaftarAturan}" Height="410" IsReadOnly="False" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Kode" Binding="{Binding KodeAturan}" IsReadOnly="True" Width="135" />
+                  <DataGridTextColumn Header="Ambang Nilai" Binding="{Binding AmbangBatasNilai}" Width="100" />
+                  <DataGridTextColumn Header="Frekuensi" Binding="{Binding AmbangBatasFrekuensi}" Width="80" />
+                  <DataGridTextColumn Header="Bobot" Binding="{Binding BobotSkorRisiko}" Width="65" />
+                  <DataGridCheckBoxColumn Header="Aktif" Binding="{Binding Aktif}" Width="60" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Log Audit Permanen">
+        <Border Classes="kartu" Margin="0,10,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding StatusIntegritasAudit}" FontWeight="SemiBold" Foreground="{DynamicResource BrushAksenTeks}" />
+            <DataGrid ItemsSource="{Binding DaftarLogAudit}" Height="430" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Waktu (UTC)" Binding="{Binding DibuatPadaUtc, StringFormat='{}{0:dd/MM/yy HH:mm:ss}'}" Width="140" />
+                <DataGridTextColumn Header="Pengguna" Binding="{Binding NamaPenggunaSnapshot}" Width="130" />
+                <DataGridTextColumn Header="Aksi" Binding="{Binding KategoriAksi}" Width="150" />
+                <DataGridTextColumn Header="Ringkasan" Binding="{Binding RingkasanPerubahan}" Width="*" />
+                <DataGridTextColumn Header="Hash Integritas" Binding="{Binding HashIntegritas}" Width="140" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </StackPanel>
+</UserControl>

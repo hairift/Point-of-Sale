@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             x:Class="Nexora.Desktop.Views.PelangganCrmView"
+             x:DataType="vm:ViewModelPelangganCrm">
+  <StackPanel Spacing="12">
+    <TextBlock Text="Pelanggan, Program Loyalitas, Dompet Kredit &amp; Voucher" Classes="judul-halaman" />
+    <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+      <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" />
+    </Border>
+
+    <Grid ColumnDefinitions="*,420">
+      <Border Grid.Column="0" Classes="kartu" Margin="0,0,12,0">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,150,180,Auto">
+            <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NamaBaru}" Watermark="Nama Pelanggan Baru" Margin="0,0,4,0" />
+            <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding TeleponBaru}" Watermark="No. Telepon" Margin="2,0" />
+            <TextBox Grid.Column="2" Classes="input-nexora" Text="{Binding EmailBaru}" Watermark="Email (Opsional)" Margin="2,0" />
+            <Button Grid.Column="3" Classes="primer" Content="Daftar Pelanggan" Command="{Binding TambahPelangganBaruCommand}" Margin="4,0,0,0" />
+          </Grid>
+
+          <TextBox Classes="input-nexora" Text="{Binding KataKunciCari}" Watermark="Cari nama, kode, atau nomor telepon pelanggan..." />
+
+          <DataGrid ItemsSource="{Binding DaftarPelanggan}" SelectedItem="{Binding PelangganTerpilih}" Height="430" IsReadOnly="True" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Kode" Binding="{Binding KodePelanggan}" Width="105" />
+              <DataGridTextColumn Header="Nama Lengkap" Binding="{Binding NamaLengkap}" Width="*" />
+              <DataGridTextColumn Header="Segmen" Binding="{Binding SegmenPelanggan}" Width="110" />
+              <DataGridTextColumn Header="Poin" Binding="{Binding SaldoPoin, StringFormat='{}{0:N0}'}" Width="75" />
+              <DataGridTextColumn Header="Dompet" Binding="{Binding SaldoDompet, StringFormat='Rp {0:N0}'}" Width="110" />
+              <DataGridTextColumn Header="Total Belanja" Binding="{Binding TotalAkumulasiBelanja, StringFormat='Rp {0:N0}'}" Width="125" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="kartu">
+        <ScrollViewer>
+          <StackPanel Spacing="10">
+            <TextBlock Text="Dompet, Voucher &amp; Umpan Balik" Classes="subjudul" />
+            <TextBlock Text="{Binding PelangganTerpilih.NamaLengkap, StringFormat='Pelanggan Terpilih: {0}', FallbackValue='Pilih pelanggan dari tabel sebelah kiri'}" FontWeight="SemiBold" />
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NominalTopupDompet}" Watermark="Nominal Isi Dompet (Rp)" Margin="0,0,6,0" />
+              <Button Grid.Column="1" Classes="primer" Content="Isi Dompet" Command="{Binding TopupDompetPelangganCommand}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,110,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding KodeVoucherBaru}" Watermark="Kode Voucher Baru" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding NilaiPotonganVoucherBaru}" Watermark="Potongan" Margin="2,0" />
+              <Button Grid.Column="2" Classes="sekunder" Content="Buat Voucher" Command="{Binding BuatVoucherBaruCommand}" Margin="4,0,0,0" />
+            </Grid>
+
+            <TextBlock Text="Riwayat Mutasi Dompet Pelanggan" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <DataGrid ItemsSource="{Binding RiwayatDompetTerpilih}" Height="150" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Nominal" Binding="{Binding NominalPerubahan, StringFormat='Rp {0:+N0;-N0;0}'}" Width="110" />
+                <DataGridTextColumn Header="Saldo" Binding="{Binding SaldoSesudah, StringFormat='Rp {0:N0}'}" Width="105" />
+                <DataGridTextColumn Header="Keterangan" Binding="{Binding Keterangan}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Text="Catat Umpan Balik Pelanggan" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <Grid ColumnDefinitions="80,*,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding SkorUmpanBalik}" Watermark="1-5" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding KomentarUmpanBalik}" Watermark="Komentar pelanggan..." Margin="2,0" />
+              <Button Grid.Column="2" Classes="sekunder" Content="Simpan" Command="{Binding KirimUmpanBalikCommand}" Margin="4,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

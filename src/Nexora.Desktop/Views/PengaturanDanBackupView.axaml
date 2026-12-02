@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             xmlns:ent="clr-namespace:Nexora.Domain.Entitas;assembly=Nexora.Domain"
+             x:Class="Nexora.Desktop.Views.PengaturanDanBackupView"
+             x:DataType="vm:ViewModelPengaturanDanBackup">
+  <ScrollViewer>
+    <StackPanel Spacing="14">
+      <TextBlock Text="Pengaturan Multi-Bisnis, Aksesibilitas &amp; Cadangan Terenkripsi" Classes="judul-halaman" />
+
+      <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+        <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" />
+      </Border>
+
+      <Grid ColumnDefinitions="*,*">
+        <!-- Kolom Kiri: Profil Multi-Bisnis & Modul Industri -->
+        <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,10,0">
+          <Border Classes="kartu">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Daftar Profil Bisnis Terisolasi" Classes="subjudul" />
+              <ListBox ItemsSource="{Binding DaftarProfil}" Height="120">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="ent:ProfilBisnis">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding NamaBisnis}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding JenisIndustri}" FontSize="11" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="sekunder" MinHeight="32" Padding="10,2" Content="Aktifkan" Command="{Binding $parent[UserControl].((vm:ViewModelPengaturanDanBackup)DataContext).GantiProfilAktifCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <Border Height="1" Background="{DynamicResource BrushGarisBatas}" Margin="0,4" />
+              <TextBlock Text="Buat Profil Bisnis Baru dari Templat Industri" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="*,150">
+                <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NamaBisnisBaru}" Watermark="Nama Usaha Baru" Margin="0,0,6,0" />
+                <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding DaftarJenisIndustri}" SelectedItem="{Binding IndustriBaru}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,140">
+                <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding AlamatBisnisBaru}" Watermark="Alamat Usaha" Margin="0,0,6,0" />
+                <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding TeleponBisnisBaru}" Watermark="Telepon" />
+              </Grid>
+              <CheckBox Content="Sertakan katalog contoh berlisensi CC0 untuk templat ini" IsChecked="{Binding MuatKatalogContohBaru}" />
+              <Button Classes="primer" Content="Buat Profil Bisnis Baru" Command="{Binding BuatProfilBisnisBaruCommand}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="kartu">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Konfigurasi Pajak, HPP, Pembulatan &amp; Modul Aktif" Classes="subjudul" />
+              <TextBox Classes="input-nexora" Text="{Binding ProfilAktif.NamaBisnis}" Watermark="Nama Bisnis" />
+              <Grid ColumnDefinitions="*,*,*">
+                <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding ProfilAktif.PersentasePajakDefault}" Watermark="Pajak %" Margin="0,0,4,0" />
+                <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding DaftarMetodeHpp}" SelectedItem="{Binding ProfilAktif.KebijakanHargaPokok}" Margin="2,0" />
+                <ComboBox Grid.Column="2" Classes="input-nexora" ItemsSource="{Binding DaftarKebijakanBulat}" SelectedItem="{Binding ProfilAktif.KebijakanPembulatan}" Margin="4,0,0,0" />
+              </Grid>
+              <WrapPanel Orientation="Horizontal">
+                <CheckBox Content="Pajak Inklusif" IsChecked="{Binding ProfilAktif.PajakInklusif}" Margin="0,0,12,4" />
+                <CheckBox Content="Meja &amp; Dapur KDS" IsChecked="{Binding ModulAktif.AktifkanMejaDanDapur}" Margin="0,0,12,4" />
+                <CheckBox Content="Resep Bahan Baku" IsChecked="{Binding ModulAktif.AktifkanResepBahanBaku}" Margin="0,0,12,4" />
+                <CheckBox Content="Batch &amp; Kadaluarsa" IsChecked="{Binding ModulAktif.AktifkanPelacakanBatchKadaluarsa}" Margin="0,0,12,4" />
+                <CheckBox Content="Nomor Seri" IsChecked="{Binding ModulAktif.AktifkanPelacakanNomorSeri}" Margin="0,0,12,4" />
+                <CheckBox Content="Sinkronisasi LAN" IsChecked="{Binding ModulAktif.AktifkanSinkronisasiDapurLan}" Margin="0,0,12,4" />
+              </WrapPanel>
+              <Button Classes="primer" Content="Simpan Pengaturan Bisnis Aktif" Command="{Binding SimpanPengaturanBisnisAktifCommand}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Kolom Kanan: Aksesibilitas & Keamanan SQLCipher + Backup/Restore -->
+        <StackPanel Grid.Column="1" Spacing="12" Margin="10,0,0,0">
+          <Border Classes="kartu">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Aksesibilitas Antarmuka (WCAG 2.2 AA)" Classes="subjudul" />
+              <CheckBox Content="Aktifkan Tema Gelap (Shift Malam)" IsChecked="{Binding ModeGelap}" />
+              <CheckBox Content="Mode Kontras Tinggi (Hitam/Putih/Kuning Tegas)" IsChecked="{Binding ModeKontrasTinggi}" />
+              <CheckBox Content="Kurangi Transisi &amp; Animasi (Reduced Motion)" IsChecked="{Binding KurangiAnimasi}" />
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="Skala Ukuran Teks:" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding PilihanSkalaFont}" SelectedItem="{Binding SkalaFont}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="kartu">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Enkripsi SQLCipher, Integritas &amp; Backup AES-256-GCM" Classes="subjudul" />
+              <Border Background="{DynamicResource BrushLatarKanvas}" CornerRadius="6" Padding="10">
+                <TextBlock Text="{Binding HasilIntegritasTeks}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Border>
+              <TextBox Classes="input-nexora" Text="{Binding PathFileBackup}" Watermark="Path berkas cadangan (.nxbackup)" />
+              <TextBox Classes="input-nexora" Text="{Binding KataSandiBackup}" PasswordChar="•" Watermark="Kata sandi enkripsi cadangan (minimal 8 karakter)" />
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0" Classes="primer" Content="Buat Cadangan Terenkripsi" Command="{Binding BuatBackupTerenkripsiCommand}" Margin="0,0,6,0" />
+                <Button Grid.Column="1" Classes="sekunder" Content="Pulihkan dari Cadangan" Command="{Binding PulihkanBackupCommand}" Margin="6,0,0,0" />
+              </Grid>
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0" Classes="sekunder" Content="Periksa Integritas SQLite" Command="{Binding CekIntegritasDatabaseCommand}" Margin="0,0,6,0" />
+                <Button Grid.Column="1" Classes="bahaya" Content="Pulihkan Kerusakan DB" Command="{Binding PerbaikiDatabaseRusakCommand}" Margin="6,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

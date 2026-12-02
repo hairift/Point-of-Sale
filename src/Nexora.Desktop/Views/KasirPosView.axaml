@@ -1,0 +1,387 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             xmlns:lucide="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
+             x:Class="Nexora.Desktop.Views.KasirPosView"
+             x:DataType="vm:ViewModelKasirPos">
+  <Grid>
+    <TabControl>
+      <!-- Tab 1: Terminal Kasir Cepat -->
+      <TabItem Header="Kasir Penjualan">
+        <Grid ColumnDefinitions="*,430" Margin="0,10,0,0">
+          <!-- Panel Kiri: Pencarian Barcode/SKU, Filter Kategori, dan Kisi Produk -->
+          <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" Margin="0,0,16,0">
+            <!-- Bar Pemindai Barcode & Pencarian -->
+            <Border Grid.Row="0" Classes="kartu" Padding="12" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,Auto,16,*" >
+                <TextBox Grid.Column="0"
+                         Classes="input-nexora"
+                         Text="{Binding MasukanBarcodeCepat}"
+                         Watermark="Pindai Barcode / ketik SKU / PLU lalu Enter..."
+                         AutomationProperties.Name="Pindai Barcode atau SKU">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding PindaiAtauCariKodeCepatCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <Button Grid.Column="1" Classes="primer" Margin="8,0,0,0" Command="{Binding PindaiAtauCariKodeCepatCommand}" AutomationProperties.Name="Tambah dari Kode Barcode">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <lucide:Lucide Icon="ScanBarcode" Width="16" Height="16" StrokeBrush="#FFFFFF" />
+                    <TextBlock Text="Pindai" />
+                  </StackPanel>
+                </Button>
+                <TextBox Grid.Column="3"
+                         Classes="input-nexora"
+                         Text="{Binding KataKunciCari}"
+                         Watermark="Cari nama produk di katalog..."
+                         AutomationProperties.Name="Cari Nama Produk" />
+              </Grid>
+            </Border>
+
+            <!-- Baris Kategori -->
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+              <ListBox ItemsSource="{Binding DaftarKategori}"
+                       SelectedItem="{Binding KategoriTerpilih}"
+                       Background="Transparent"
+                       BorderThickness="0">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding NamaKategori}" FontWeight="SemiBold" Padding="6,4" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </ScrollViewer>
+
+            <!-- Kisi Produk atau Empty State -->
+            <Grid Grid.Row="2">
+              <ScrollViewer IsVisible="{Binding !KatalogKosong}">
+                <ItemsControl ItemsSource="{Binding KatalogTampil}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:KartuProdukPos">
+                      <Button Classes="sekunder"
+                              Width="188"
+                              Height="214"
+                              Margin="0,0,10,10"
+                              Padding="8"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch"
+                              Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).PilihProdukDariKisiCommand}"
+                              CommandParameter="{Binding}">
+                        <Grid RowDefinitions="116,Auto,Auto">
+                          <!-- Foto Produk Nyata atau Placeholder Vektor Rapi -->
+                          <Border Grid.Row="0" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource BrushLatarSekunder}">
+                            <Panel>
+                              <Image Source="{Binding GambarThumbnail}" Stretch="UniformToFill" IsVisible="{Binding PunyaGambar}" />
+                              <StackPanel IsVisible="{Binding !PunyaGambar}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                <lucide:Lucide Icon="Package" Width="28" Height="28" StrokeBrush="{DynamicResource BrushTeksSekunder}" />
+                                <TextBlock Text="Tanpa Foto" FontSize="11" Foreground="{DynamicResource BrushTeksSekunder}" />
+                              </StackPanel>
+                            </Panel>
+                          </Border>
+
+                          <TextBlock Grid.Row="1"
+                                     Text="{Binding NamaProduk}"
+                                     FontWeight="SemiBold"
+                                     FontSize="13"
+                                     TextWrapping="Wrap"
+                                     MaxLines="2"
+                                     Margin="0,8,0,2"
+                                     Foreground="{DynamicResource BrushTeksUtama}" />
+
+                          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding HargaTampil}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource BrushAksenTeks}" />
+                            <TextBlock Grid.Column="1" Text="{Binding NamaKategori}" FontSize="10" Foreground="{DynamicResource BrushTeksSekunder}" VerticalAlignment="Center" />
+                          </Grid>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <Border Classes="kartu" IsVisible="{Binding KatalogKosong}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24">
+                <StackPanel Spacing="8" HorizontalAlignment="Center">
+                  <lucide:Lucide Icon="PackageSearch" Width="32" Height="32" StrokeBrush="{DynamicResource BrushTeksSekunder}" HorizontalAlignment="Center" />
+                  <TextBlock Text="Belum ada produk di katalog yang cocok." Classes="subjudul" HorizontalAlignment="Center" />
+                  <TextBlock Text="Tambahkan produk pada menu Inventori &amp; PO atau ubah kata kunci pencarian." Classes="label-kecil" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Grid>
+
+          <!-- Panel Kanan: Multi-Keranjang, Rincian Pajak/Diskon, & Split Payment -->
+          <Border Grid.Column="1" Classes="kartu" Padding="14">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+              <!-- Sesi Multi-Keranjang -->
+              <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                  <ItemsControl ItemsSource="{Binding DaftarSesiKeranjang}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SesiKeranjangKasir">
+                        <Button Classes="sekunder"
+                                MinHeight="34" Padding="10,4"
+                                Content="{Binding JudulSesi}"
+                                Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).PilihSesiKeranjangCommand}"
+                                CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <Button Grid.Column="1" Classes="sekunder" MinHeight="34" Padding="8,4" Margin="6,0,0,0" Command="{Binding TambahSesiKeranjangBaruCommand}" AutomationProperties.Name="Tambah Sesi Keranjang Baru">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <lucide:Lucide Icon="CirclePlus" Width="14" Height="14" StrokeBrush="{DynamicResource BrushTeksUtama}" />
+                    <TextBlock Text="Sesi" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+
+              <!-- Layanan, Pelanggan, Meja -->
+              <Grid Grid.Row="1" ColumnDefinitions="*,*,*" Margin="0,0,0,8">
+                <ComboBox Grid.Column="0" Classes="input-nexora" MinHeight="34" Margin="0,0,4,0" ItemsSource="{Binding DaftarJenisLayanan}" SelectedItem="{Binding SesiAktif.JenisLayanan}" />
+                <ComboBox Grid.Column="1" Classes="input-nexora" MinHeight="34" Margin="2,0" ItemsSource="{Binding DaftarPelanggan}" SelectedItem="{Binding SesiAktif.PelangganTerpilih}" PlaceholderText="Pelanggan">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding NamaLengkap}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox Grid.Column="2" Classes="input-nexora" MinHeight="34" Margin="4,0,0,0" ItemsSource="{Binding DaftarMeja}" SelectedItem="{Binding SesiAktif.MejaTerpilih}" PlaceholderText="Meja">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding NomorMeja}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+
+              <!-- Daftar Item Keranjang -->
+              <Grid Grid.Row="2">
+                <ScrollViewer IsVisible="{Binding !KeranjangKosong}">
+                  <ItemsControl ItemsSource="{Binding SesiAktif.DaftarItem}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ItemKeranjangTampil">
+                        <Border BorderBrush="{DynamicResource BrushGarisBatas}" BorderThickness="0,0,0,1" Padding="0,8">
+                          <Grid ColumnDefinitions="*,Auto,Auto">
+                            <StackPanel Grid.Column="0">
+                              <TextBlock Text="{Binding NamaTampil}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding DeskripsiModifier}" FontSize="11" Foreground="{DynamicResource BrushTeksSekunder}" IsVisible="{Binding DeskripsiModifier, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                              <TextBlock Text="{Binding HargaSatuanTampil}" FontSize="12" Foreground="{DynamicResource BrushTeksSekunder}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0">
+                              <Button Classes="sekunder" MinHeight="32" Width="32" Padding="0" Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).KurangiKuantitasItemCommand}" CommandParameter="{Binding}" AutomationProperties.Name="Kurangi jumlah">
+                                <lucide:Lucide Icon="CircleMinus" Width="14" Height="14" StrokeBrush="{DynamicResource BrushTeksUtama}" />
+                              </Button>
+                              <TextBlock Text="{Binding Kuantitas, StringFormat='{}{0:0.##}'}" FontWeight="Bold" MinWidth="24" TextAlignment="Center" VerticalAlignment="Center" />
+                              <Button Classes="sekunder" MinHeight="32" Width="32" Padding="0" Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).TambahKuantitasItemCommand}" CommandParameter="{Binding}" AutomationProperties.Name="Tambah jumlah">
+                                <lucide:Lucide Icon="CirclePlus" Width="14" Height="14" StrokeBrush="{DynamicResource BrushTeksUtama}" />
+                              </Button>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding SubtotalTampil}" FontWeight="Bold" HorizontalAlignment="Right" />
+                              <Button Background="Transparent" BorderThickness="0" Padding="2" HorizontalAlignment="Right" Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).HapusItemKeranjangCommand}" CommandParameter="{Binding}" AutomationProperties.Name="Hapus item">
+                                <lucide:Lucide Icon="Trash2" Width="14" Height="14" StrokeBrush="{DynamicResource BrushBahaya}" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel IsVisible="{Binding KeranjangKosong}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                  <lucide:Lucide Icon="ShoppingCart" Width="28" Height="28" StrokeBrush="{DynamicResource BrushTeksSekunder}" HorizontalAlignment="Center" />
+                  <TextBlock Text="Keranjang belanja kosong" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="Pilih produk di sebelah kiri atau pindai barcode." Classes="label-kecil" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+
+              <!-- Diskon, Voucher, Ringkasan Moneter -->
+              <StackPanel Grid.Row="3" Spacing="6" Margin="0,8">
+                <Border Height="1" Background="{DynamicResource BrushGarisBatas}" />
+                <Grid ColumnDefinitions="*,*,Auto">
+                  <TextBox Grid.Column="0" Classes="input-nexora" MinHeight="34" Margin="0,0,4,0" Text="{Binding SesiAktif.KodeVoucher}" Watermark="Kode Voucher" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" MinHeight="34" Margin="4,0" Text="{Binding SesiAktif.DiskonPersenTransaksi}" Watermark="Diskon %" />
+                  <Button Grid.Column="2" Classes="sekunder" MinHeight="34" Padding="10,4" Content="Hitung" Command="{Binding HitungUlangTagihanCommand}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Subtotal" Classes="label-kecil" />
+                  <TextBlock Grid.Column="1" Text="{Binding SubtotalTampil}" FontWeight="SemiBold" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Diskon &amp; Promo" Classes="label-kecil" />
+                  <TextBlock Grid.Column="1" Text="{Binding DiskonTampil}" Foreground="{DynamicResource BrushSukses}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Pajak" Classes="label-kecil" />
+                  <TextBlock Grid.Column="1" Text="{Binding PajakTampil}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="TOTAL TAGIHAN" FontSize="16" FontWeight="Bold" />
+                  <TextBlock Grid.Column="1" Text="{Binding TotalAkhirTampil}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BrushAksenTeks}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- Kontrol Pembayaran & Aksi Checkout -->
+              <StackPanel Grid.Row="4" Spacing="6">
+                <Grid ColumnDefinitions="*,115,Auto">
+                  <ComboBox Grid.Column="0" Classes="input-nexora" MinHeight="36" ItemsSource="{Binding DaftarMetodePembayaran}" SelectedItem="{Binding MetodeBayarDipilih}" Margin="0,0,4,0" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" MinHeight="36" Text="{Binding NominalBayarInput}" Watermark="Nominal" Margin="2,0" />
+                  <Button Grid.Column="2" Classes="sekunder" MinHeight="36" Padding="10,4" Content="+ Split" Command="{Binding TambahBarisPembayaranCommand}" Margin="4,0,0,0" />
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding DaftarPembayaranSementara}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:BarisPembayaranSementara">
+                      <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2">
+                        <TextBlock Text="{Binding Metode}" FontSize="12" />
+                        <TextBlock Grid.Column="1" Text="{Binding Nominal, StringFormat='{}{0:N0}'}" FontWeight="SemiBold" FontSize="12" Margin="0,0,8,0" />
+                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Padding="2" Content="x" Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).HapusBarisPembayaranCommand}" CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Perkiraan Kembalian" Classes="label-kecil" />
+                  <TextBlock Grid.Column="1" Text="{Binding PerkiraanKembalian, StringFormat='Rp {0:N0}'}" FontWeight="Bold" />
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*">
+                  <Button Grid.Column="0" Classes="sekunder" Content="Parkir (F8)" Command="{Binding ParkirTransaksiAktifCommand}" Margin="0,0,8,0" />
+                  <Button Grid.Column="1" Classes="primer" Content="Bayar &amp; Cetak Struk (F4)" Command="{Binding SelesaikanCheckoutCommand}" />
+                </Grid>
+
+                <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="8">
+                  <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" FontSize="12" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 2: Transaksi Diparkir & Riwayat Penjualan (Void / Retur / Cetak Ulang) -->
+      <TabItem Header="Parkir, Riwayat &amp; Retur">
+        <Grid ColumnDefinitions="340,*" Margin="0,10,0,0">
+          <Border Grid.Column="0" Classes="kartu" Margin="0,0,14,0">
+            <Grid RowDefinitions="Auto,*">
+              <TextBlock Text="Transaksi Diparkir" Classes="subjudul" Margin="0,0,0,8" />
+              <ListBox Grid.Row="1" ItemsSource="{Binding DaftarTransaksiDiparkir}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4">
+                      <StackPanel>
+                        <TextBlock Text="{Binding LabelSesiKeranjang}" FontWeight="Bold" />
+                        <TextBlock Text="{Binding TotalAkhir, StringFormat='Rp {0:N0}'}" FontSize="12" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="primer" MinHeight="34" Padding="10,4" Content="Lanjutkan" Command="{Binding $parent[UserControl].((vm:ViewModelKasirPos)DataContext).LanjutkanTransaksiDiparkirCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="1" Classes="kartu">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                <TextBox Classes="input-nexora" Text="{Binding KataKunciRiwayat}" Watermark="Cari nomor faktur atau nama pelanggan..." />
+                <Button Grid.Column="1" Classes="sekunder" Margin="8,0,0,0" Content="Segarkan" Command="{Binding MuatParkirDanRiwayatCommand}" />
+              </Grid>
+
+              <DataGrid Grid.Row="1"
+                        ItemsSource="{Binding RiwayatTransaksi}"
+                        SelectedItem="{Binding TransaksiRiwayatDipilih}"
+                        IsReadOnly="True"
+                        AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Faktur" Binding="{Binding NomorFaktur}" Width="180" />
+                  <DataGridTextColumn Header="Waktu (UTC)" Binding="{Binding WaktuTransaksiUtc, StringFormat='{}{0:dd/MM/yy HH:mm}'}" Width="125" />
+                  <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
+                  <DataGridTextColumn Header="Total" Binding="{Binding TotalAkhir, StringFormat='Rp {0:N0}'}" Width="120" />
+                  <DataGridTextColumn Header="Catatan" Binding="{Binding CatatanTransaksi}" Width="*" />
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="*,180,Auto,Auto,Auto">
+                  <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding AlasanBatalAtauRetur}" Watermark="Alasan pembatalan (Void) atau retur barang..." Margin="0,0,8,0" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding PinOtorisatorInput}" PasswordChar="•" Watermark="PIN Otorisator" Margin="0,0,8,0" />
+                  <Button Grid.Column="2" Classes="sekunder" Content="Lihat / Cetak Struk" Command="{Binding CetakUlangStrukRiwayatCommand}" CommandParameter="{Binding TransaksiRiwayatDipilih}" Margin="0,0,8,0" />
+                  <Button Grid.Column="3" Classes="sekunder" Content="Retur Penuh" Command="{Binding ReturPenuhTransaksiTerpilihCommand}" Margin="0,0,8,0" />
+                  <Button Grid.Column="4" Classes="bahaya" Content="Batalkan (Void)" Command="{Binding BatalkanTransaksiTerpilihCommand}" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <!-- Dialog Modal: Pilih Varian & Modifier -->
+    <Border IsVisible="{Binding SedangMenampilkanVarian}" Background="#80172B3A">
+      <Border Classes="kartu" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding ProdukPilihVarian.NamaProduk}" Classes="subjudul" />
+          <StackPanel Spacing="4">
+            <TextBlock Text="Pilih Varian" FontWeight="SemiBold" FontSize="12" />
+            <ComboBox Classes="input-nexora" ItemsSource="{Binding ProdukPilihVarian.DaftarVarian}" SelectedItem="{Binding VarianDipilih}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding NamaVarian}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="Tambahan / Modifier (Opsional)" FontWeight="SemiBold" FontSize="12" />
+            <ComboBox Classes="input-nexora" ItemsSource="{Binding ProdukPilihVarian.DaftarModifier}" SelectedItem="{Binding ModifierDipilih}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding NamaOpsi}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*">
+            <Button Grid.Column="0" Classes="sekunder" Content="Batal" Command="{Binding BatalPilihVarianCommand}" Margin="0,0,6,0" />
+            <Button Grid.Column="1" Classes="primer" Content="Tambahkan" Command="{Binding KonfirmasiTambahDenganVarianCommand}" Margin="6,0,0,0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Dialog Modal: Pratinjau & Cetak Struk Termal -->
+    <Border IsVisible="{Binding SedangMenampilkanStruk}" Background="#80172B3A">
+      <Border Classes="kartu" Width="420" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Grid.Row="0" Text="Pratinjau Struk Termal" Classes="subjudul" Margin="0,0,0,10" />
+          <ScrollViewer Grid.Row="1">
+            <Border Background="{DynamicResource BrushLatarKanvas}" Padding="12" CornerRadius="6">
+              <TextBlock Text="{Binding TeksStrukTerakhir}" FontFamily="Consolas, Monospace" FontSize="12" TextWrapping="NoWrap" />
+            </Border>
+          </ScrollViewer>
+          <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="0,12,0,0">
+            <Button Grid.Column="0" Classes="sekunder" Content="Tutup (Esc)" Command="{Binding TutupPreviewStrukCommand}" Margin="0,0,6,0" />
+            <Button Grid.Column="1" Classes="primer" Command="{Binding KirimStrukKePrinterTermalCommand}" Margin="6,0,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <lucide:Lucide Icon="Printer" Width="16" Height="16" StrokeBrush="#FFFFFF" />
+                <TextBlock Text="Cetak Termal" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

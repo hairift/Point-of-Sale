@@ -1,0 +1,215 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             x:Class="Nexora.Desktop.Views.InventoriDanPembelianView"
+             x:DataType="vm:ViewModelInventoriDanPembelian">
+  <StackPanel Spacing="10">
+    <TextBlock Text="Manajemen Katalog, Stok Multi-Gudang &amp; Pengadaan" Classes="judul-halaman" />
+    <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+      <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" />
+    </Border>
+
+    <TabControl>
+      <!-- Tab 1: Katalog Produk & Manajemen Gambar -->
+      <TabItem Header="Katalog &amp; Gambar Produk">
+        <Grid ColumnDefinitions="*,390" Margin="0,10,0,0">
+          <Border Grid.Column="0" Classes="kartu" Margin="0,0,12,0">
+            <DataGrid ItemsSource="{Binding DaftarProduk}" SelectedItem="{Binding ProdukTerpilih}" Height="540" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="110" />
+                <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="130" />
+                <DataGridTextColumn Header="Nama Produk" Binding="{Binding NamaProduk}" Width="*" />
+                <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori.NamaKategori}" Width="130" />
+                <DataGridTextColumn Header="Harga Jual" Binding="{Binding HargaJual, StringFormat='Rp {0:N0}'}" Width="110" />
+                <DataGridTextColumn Header="HPP Rata2" Binding="{Binding HargaPokokRataRata, StringFormat='Rp {0:N0}'}" Width="110" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+
+          <Border Grid.Column="1" Classes="kartu">
+            <ScrollViewer>
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="Editor Produk &amp; Gambar" Classes="subjudul" />
+                  <Button Grid.Column="1" Classes="sekunder" MinHeight="34" Padding="10,4" Content="+ Produk Baru" Command="{Binding SiapkanProdukBaruCommand}" />
+                </Grid>
+
+                <TextBox Classes="input-nexora" Text="{Binding SkuInput}" Watermark="SKU Produk" />
+                <TextBox Classes="input-nexora" Text="{Binding BarcodeInput}" Watermark="Barcode EAN/UPC (Opsional)" />
+                <TextBox Classes="input-nexora" Text="{Binding NamaProdukInput}" Watermark="Nama Produk" />
+                <Grid ColumnDefinitions="*,*">
+                  <ComboBox Grid.Column="0" Classes="input-nexora" ItemsSource="{Binding DaftarKategori}" SelectedItem="{Binding KategoriInput}" Margin="0,0,4,0">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaKategori}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding DaftarSatuan}" SelectedItem="{Binding SatuanInput}" Margin="4,0,0,0">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaSatuan}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="*,*">
+                  <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding HargaJualInput}" Watermark="Harga Jual" Margin="0,0,4,0" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding HargaPokokAwalInput}" Watermark="HPP Awal" Margin="4,0,0,0" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*">
+                  <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding StokAwalInput}" Watermark="Stok Awal (Baru)" Margin="0,0,4,0" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding BatasMinInput}" Watermark="Batas Min" Margin="4,0,0,0" />
+                </Grid>
+
+                <TextBox Classes="input-nexora" Text="{Binding PathGambarSumberInput}" Watermark="Path gambar lokal JPEG/PNG/WebP (maks 5MB)" />
+                <Grid ColumnDefinitions="*,*">
+                  <Button Grid.Column="0" Classes="sekunder" Content="Unggah Gambar" Command="{Binding ProsesGambarUntukProdukTerpilihCommand}" Margin="0,0,4,0" />
+                  <Button Grid.Column="1" Classes="primer" Content="Simpan Produk" Command="{Binding SimpanProdukCommand}" Margin="4,0,0,0" />
+                </Grid>
+
+                <Border Height="1" Background="{DynamicResource BrushGarisBatas}" Margin="0,6" />
+                <TextBlock Text="Tambah Kategori Baru" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="*,100,Auto">
+                  <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NamaKategoriBaru}" Watermark="Nama Kategori" Margin="0,0,4,0" />
+                  <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding KodeKategoriBaru}" Watermark="Kode" Margin="2,0" />
+                  <Button Grid.Column="2" Classes="sekunder" Content="Tambah" Command="{Binding TambahKategoriCommand}" Margin="4,0,0,0" />
+                </Grid>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 2: Stok Multi-Gudang, Peringatan Stok Menipis, Batch & Mutasi -->
+      <TabItem Header="Stok Gudang, Batch &amp; Mutasi">
+        <Grid RowDefinitions="Auto,*" Margin="0,10,0,0">
+          <Border Grid.Row="0" Classes="kartu" Margin="0,0,0,10">
+            <Grid ColumnDefinitions="130,*,160,Auto,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding PerubahanStokInput}" Watermark="Selisih (+/-)" Margin="0,0,8,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding AlasanStokInput}" Watermark="Alasan penyesuaian atau transfer stok..." Margin="0,0,8,0" />
+              <ComboBox Grid.Column="2" Classes="input-nexora" ItemsSource="{Binding DaftarGudang}" SelectedItem="{Binding GudangTujuanTransfer}" PlaceholderText="Gudang Tujuan" Margin="0,0,8,0">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaGudang}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Grid.Column="3" Classes="primer" Content="Sesuaikan Stok" Command="{Binding TerapkanPenyesuaianStokCommand}" Margin="0,0,8,0" />
+              <Button Grid.Column="4" Classes="sekunder" Content="Transfer Gudang" Command="{Binding TransferStokKeGudangLainCommand}" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,*">
+            <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Saldo Stok per Gudang" Classes="subjudul" />
+                <DataGrid ItemsSource="{Binding DaftarRingkasanStok}" SelectedItem="{Binding StokTerpilih}" Height="430" IsReadOnly="True" AutoGenerateColumns="False">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="100" />
+                    <DataGridTextColumn Header="Produk" Binding="{Binding NamaProduk}" Width="*" />
+                    <DataGridTextColumn Header="Gudang" Binding="{Binding NamaGudang}" Width="120" />
+                    <DataGridTextColumn Header="Bebas" Binding="{Binding JumlahBebas, StringFormat='{}{0:0.##}'}" Width="75" />
+                    <DataGridTextColumn Header="Nilai Stok" Binding="{Binding NilaiPersediaan, StringFormat='Rp {0:N0}'}" Width="110" />
+                    <DataGridCheckBoxColumn Header="Menipis" Binding="{Binding StokMenipis}" Width="70" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Lapisan Batch FIFO &amp; Kedaluwarsa" Classes="subjudul" />
+                <DataGrid ItemsSource="{Binding DaftarBatchAktif}" Height="200" IsReadOnly="True" AutoGenerateColumns="False">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="No. Batch" Binding="{Binding NomorBatch}" Width="140" />
+                    <DataGridTextColumn Header="Sisa" Binding="{Binding JumlahSisa, StringFormat='{}{0:0.##}'}" Width="70" />
+                    <DataGridTextColumn Header="Biaya/Unit" Binding="{Binding BiayaPerUnit, StringFormat='Rp {0:N0}'}" Width="110" />
+                    <DataGridTextColumn Header="Kedaluwarsa" Binding="{Binding TanggalKadaluarsa}" Width="*" />
+                  </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Buku Besar Mutasi Stok Terbaru" Classes="subjudul" Margin="0,6,0,0" />
+                <DataGrid ItemsSource="{Binding RiwayatMutasiStok}" Height="195" IsReadOnly="True" AutoGenerateColumns="False">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Referensi" Binding="{Binding NomorReferensi}" Width="130" />
+                    <DataGridTextColumn Header="Jenis" Binding="{Binding JenisPergerakan}" Width="120" />
+                    <DataGridTextColumn Header="Perubahan" Binding="{Binding PerubahanKuantitas, StringFormat='{}{0:+0.##;-0.##;0}'}" Width="85" />
+                    <DataGridTextColumn Header="Sesudah" Binding="{Binding StokSesudah, StringFormat='{}{0:0.##}'}" Width="80" />
+                    <DataGridTextColumn Header="Catatan" Binding="{Binding Catatan}" Width="*" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 3: Pemasok, Pembelian (PO) & Penerimaan Barang -->
+      <TabItem Header="Pemasok &amp; Pembelian (PO)">
+        <Grid ColumnDefinitions="*,*" Margin="0,10,0,0">
+          <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Daftar Pemasok" Classes="subjudul" />
+              <Grid ColumnDefinitions="90,*,120,Auto">
+                <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding KodePemasokBaru}" Watermark="Kode" Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding NamaPemasokBaru}" Watermark="Nama Pemasok" Margin="2,0" />
+                <TextBox Grid.Column="2" Classes="input-nexora" Text="{Binding TeleponPemasokBaru}" Watermark="Telepon" Margin="2,0" />
+                <Button Grid.Column="3" Classes="sekunder" Content="Simpan" Command="{Binding TambahPemasokCommand}" Margin="4,0,0,0" />
+              </Grid>
+              <DataGrid ItemsSource="{Binding DaftarPemasok}" Height="420" IsReadOnly="True" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Kode" Binding="{Binding KodePemasok}" Width="100" />
+                  <DataGridTextColumn Header="Nama Pemasok" Binding="{Binding NamaPemasok}" Width="*" />
+                  <DataGridTextColumn Header="Telepon" Binding="{Binding Telepon}" Width="130" />
+                  <DataGridTextColumn Header="Termin (Hari)" Binding="{Binding TerminPembayaranHari}" Width="100" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Buat PO &amp; Terima Barang (Batch FIFO)" Classes="subjudul" />
+              <Grid ColumnDefinitions="*,*">
+                <ComboBox Grid.Column="0" Classes="input-nexora" ItemsSource="{Binding DaftarPemasok}" SelectedItem="{Binding PemasokPoDipilih}" PlaceholderText="Pilih Pemasok" Margin="0,0,4,0">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaPemasok}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding DaftarProduk}" SelectedItem="{Binding ProdukPoDipilih}" PlaceholderText="Pilih Produk" Margin="4,0,0,0">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding NamaProduk}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*">
+                <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding KuantitasPoInput}" Watermark="Kuantitas" Margin="0,0,4,0" />
+                <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding BiayaSatuanPoInput}" Watermark="Harga Beli/Unit" Margin="2,0" />
+                <TextBox Grid.Column="2" Classes="input-nexora" Text="{Binding NomorBatchTerimaInput}" Watermark="Nomor Batch" Margin="4,0,0,0" />
+              </Grid>
+              <Button Classes="primer" Content="Buat PO &amp; Terima ke Gudang" Command="{Binding BuatDanTerimaBarangPoCommand}" />
+              <DataGrid ItemsSource="{Binding DaftarPo}" Height="340" IsReadOnly="True" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="No. PO" Binding="{Binding NomorPo}" Width="150" />
+                  <DataGridTextColumn Header="Pemasok" Binding="{Binding Pemasok.NamaPemasok}" Width="*" />
+                  <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120" />
+                  <DataGridTextColumn Header="Total" Binding="{Binding TotalBiaya, StringFormat='Rp {0:N0}'}" Width="120" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- Tab 4: Bahan Baku F&B -->
+      <TabItem Header="Bahan Baku &amp; Resep">
+        <Border Classes="kartu" Margin="0,10,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Persediaan Bahan Baku Resep (Kedai Kopi, Restoran &amp; Toko Roti)" Classes="subjudul" />
+            <Grid ColumnDefinitions="100,*,90,110,120,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding KodeBahanBaru}" Watermark="Kode" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding NamaBahanBaru}" Watermark="Nama Bahan Baku" Margin="2,0" />
+              <TextBox Grid.Column="2" Classes="input-nexora" Text="{Binding SatuanBahanBaru}" Watermark="Satuan" Margin="2,0" />
+              <TextBox Grid.Column="3" Classes="input-nexora" Text="{Binding StokBahanBaru}" Watermark="Stok Awal" Margin="2,0" />
+              <TextBox Grid.Column="4" Classes="input-nexora" Text="{Binding BiayaBahanBaru}" Watermark="Biaya/Satuan" Margin="2,0" />
+              <Button Grid.Column="5" Classes="primer" Content="Simpan Bahan" Command="{Binding TambahBahanBakuCommand}" Margin="4,0,0,0" />
+            </Grid>
+            <DataGrid ItemsSource="{Binding DaftarBahanBaku}" Height="420" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Kode" Binding="{Binding KodeBahan}" Width="110" />
+                <DataGridTextColumn Header="Nama Bahan Baku" Binding="{Binding NamaBahan}" Width="*" />
+                <DataGridTextColumn Header="Stok Saat Ini" Binding="{Binding StokSaatIni, StringFormat='{}{0:N2}'}" Width="120" />
+                <DataGridTextColumn Header="Satuan" Binding="{Binding SatuanPakai}" Width="90" />
+                <DataGridTextColumn Header="Biaya / Satuan" Binding="{Binding BiayaPerSatuan, StringFormat='Rp {0:N0}'}" Width="130" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </StackPanel>
+</UserControl>

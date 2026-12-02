@@ -1,0 +1,32 @@
+# Hasil build dan artefak .NET
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.cache
+TestResults/
+coverage/
+
+# Basis data lokal, log, backup, dan media runtime pengguna
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.nxbackup
+*.key
+logs/
+data/
+backups/
+media_runtime/
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# File sementara skrip tangkapan layar
+*.tmp

@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             xmlns:ent="clr-namespace:Nexora.Domain.Entitas;assembly=Nexora.Domain"
+             x:Class="Nexora.Desktop.Views.RestoranDapurView"
+             x:DataType="vm:ViewModelRestoranDapur">
+  <Grid RowDefinitions="Auto,*">
+    <TextBlock Grid.Row="0" Text="Manajemen Meja, Kitchen Display System (KDS) &amp; Sinkronisasi LAN" Classes="judul-halaman" Margin="0,0,0,10" />
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,400">
+      <!-- Antrean Tiket Dapur (KDS) -->
+      <Border Grid.Column="0" Classes="kartu" Margin="0,0,12,0">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Text="Antrean Kitchen Display System (KDS)" Classes="subjudul" Margin="0,0,0,10" />
+          <ScrollViewer Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding AntreanDapur}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ent:PesananDapur">
+                  <Border Classes="kartu" Width="280" Margin="0,0,10,10" Padding="12">
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding NomorTiketDapur}" FontWeight="Bold" />
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="SemiBold" Foreground="{DynamicResource BrushAksenTeks}" />
+                      </Grid>
+                      <TextBlock Text="{Binding LabelMejaAtauPelanggan, StringFormat='Tujuan: {0}'}" FontSize="12" />
+                      <TextBlock Text="{Binding NomorFaktur, StringFormat='Faktur: {0}'}" Classes="label-kecil" />
+                      <ItemsControl ItemsSource="{Binding DaftarItem}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="ent:ItemPesananDapur">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <TextBlock Text="{Binding Kuantitas, StringFormat='{}{0:0.##}x'}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource BrushAksenTeks}" />
+                              <TextBlock Text="{Binding NamaItem}" FontSize="13" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Grid ColumnDefinitions="*,*" Margin="0,6,0,0">
+                        <Button Grid.Column="0" Classes="sekunder" MinHeight="36" Content="Recall" Command="{Binding $parent[UserControl].((vm:ViewModelRestoranDapur)DataContext).PanggilUlangTiketDapurCommand}" CommandParameter="{Binding}" Margin="0,0,4,0" />
+                        <Button Grid.Column="1" Classes="primer" MinHeight="36" Content="Lanjut Status" Command="{Binding $parent[UserControl].((vm:ViewModelRestoranDapur)DataContext).ProsesPesananDapurCommand}" CommandParameter="{Binding}" Margin="4,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <!-- Tata Letak Meja & Sinkronisasi LAN Lokal -->
+      <StackPanel Grid.Column="1" Spacing="12">
+        <Border Classes="kartu">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Tata Letak Meja" Classes="subjudul" />
+            <Grid ColumnDefinitions="*,90,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NomorMejaBaru}" Watermark="No. Meja (M-07)" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding KapasitasMejaBaru}" Watermark="Kursi" Margin="2,0" />
+              <Button Grid.Column="2" Classes="sekunder" Content="Tambah" Command="{Binding TambahMejaBaruCommand}" Margin="4,0,0,0" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding DaftarMeja}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ent:MejaRestoran">
+                  <Border Classes="kartu" Width="112" Margin="0,0,8,8" Padding="8">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding NomorMeja}" FontWeight="Bold" />
+                      <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource BrushAksenTeks}" />
+                      <Button Classes="sekunder" MinHeight="28" Padding="6,2" FontSize="11" Content="Kosongkan" Command="{Binding $parent[UserControl].((vm:ViewModelRestoranDapur)DataContext).UbahStatusMejaTersediaCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="kartu">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Sinkronisasi KDS Jaringan Lokal (LAN)" Classes="subjudul" />
+            <TextBlock Text="{Binding StatusServerLanTeks}" FontSize="12" Foreground="{DynamicResource BrushAksenTeks}" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="110,*">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding PortServerLan}" Watermark="Port TCP" Margin="0,0,6,0" />
+              <Button Grid.Column="1" Classes="primer" Content="Mulai / Hentikan Server LAN" Command="{Binding ToggleServerLanCommand}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding AlamatPeerLanInput}" Watermark="IP:Port Terminal KDS (mis. 192.168.1.25:48120)" Margin="0,0,6,0" />
+              <Button Grid.Column="1" Classes="sekunder" Content="+ Peer" Command="{Binding TambahTerminalPeerLanCommand}" />
+            </Grid>
+            <Button Classes="sekunder" Content="Kirim Ulang Antrean Tertunda (Offline Recovery)" Command="{Binding KirimUlangAntreanLanCommand}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

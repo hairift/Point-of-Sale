@@ -1,0 +1,116 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Gaya komponen terstandar NEXORA sesuai prinsip aksesibilitas target sentuh >= 44px & fokus jelas -->
+  <Style Selector="Button.primer">
+    <Setter Property="Background" Value="{DynamicResource BrushAksenUtama}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksDiAksen}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{DynamicResource FontNormal}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.primer:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAksenTeks}" />
+  </Style>
+
+  <Style Selector="Button.sekunder">
+    <Setter Property="Background" Value="{DynamicResource BrushLatarPermukaan}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksUtama}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushGarisBatas}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource KetebalanBatas}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="{DynamicResource FontNormal}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.bahaya">
+    <Setter Property="Background" Value="{DynamicResource BrushBahaya}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{DynamicResource FontNormal}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+
+  <Style Selector="Button.nav-item">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksNavigasi}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#243E52" />
+  </Style>
+  <Style Selector="Button.nav-item.aktif">
+    <Setter Property="Background" Value="#243E52" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <Style Selector="Border.kartu">
+    <Setter Property="Background" Value="{DynamicResource BrushLatarPermukaan}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushGarisBatas}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource KetebalanBatas}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+
+  <Style Selector="TextBox.input-nexora">
+    <Setter Property="Background" Value="{DynamicResource BrushLatarPermukaan}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksUtama}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushGarisBatas}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource KetebalanBatas}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="FontSize" Value="{DynamicResource FontNormal}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="ComboBox.input-nexora">
+    <Setter Property="Background" Value="{DynamicResource BrushLatarPermukaan}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksUtama}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushGarisBatas}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource KetebalanBatas}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="FontSize" Value="{DynamicResource FontNormal}" />
+  </Style>
+
+  <Style Selector="TextBlock.judul-halaman">
+    <Setter Property="FontSize" Value="{DynamicResource FontJudul}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksUtama}" />
+  </Style>
+
+  <Style Selector="TextBlock.subjudul">
+    <Setter Property="FontSize" Value="{DynamicResource FontSubjudul}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksUtama}" />
+  </Style>
+
+  <Style Selector="TextBlock.label-kecil">
+    <Setter Property="FontSize" Value="{DynamicResource FontKecil}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTeksSekunder}" />
+  </Style>
+
+  <!-- Indikator fokus keyboard berdaya kontras tinggi >= 3:1 untuk R-32 & WCAG 2.2 -->
+  <Style Selector="Button:focus-visible, TextBox:focus-visible, ComboBox:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushFokus}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+</Styles>

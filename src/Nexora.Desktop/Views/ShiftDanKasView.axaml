@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             x:Class="Nexora.Desktop.Views.ShiftDanKasView"
+             x:DataType="vm:ViewModelShiftDanKas">
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <TextBlock Text="Manajemen Shift, Laci Kas &amp; Akun Kasir" Classes="judul-halaman" />
+
+      <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+        <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" />
+      </Border>
+
+      <Grid ColumnDefinitions="*,*">
+        <!-- Kartu Buka / Tutup Shift & Rekonsiliasi -->
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Kendali Sesi Shift &amp; Rekonsiliasi Kas" Classes="subjudul" />
+
+            <StackPanel IsVisible="{Binding !ShiftSedangTerbuka}" Spacing="8">
+              <TextBlock Text="Belum ada shift terbuka saat ini. Masukkan kas awal laci untuk memulai shift." Classes="label-kecil" TextWrapping="Wrap" />
+              <TextBox Classes="input-nexora" Text="{Binding KasAwalInput}" Watermark="Modal Kas Awal Laci (Rp)" />
+              <Button Classes="primer" Content="Buka Shift Kasir" Command="{Binding BukaShiftBaruCommand}" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding ShiftSedangTerbuka}" Spacing="8">
+              <TextBlock Text="{Binding ShiftAktif.KodeShift, StringFormat='Shift Aktif: {0}'}" FontWeight="Bold" />
+              <TextBlock Text="{Binding ShiftAktif.KasAwal, StringFormat='Kas Awal: Rp {0:N0}'}" />
+              <TextBlock Text="{Binding ShiftAktif.KasDiharapkan, StringFormat='Kas Diharapkan Sistem: Rp {0:N0}'}" FontWeight="SemiBold" Foreground="{DynamicResource BrushAksenTeks}" />
+              <TextBox Classes="input-nexora" Text="{Binding KasAktualTutupInput}" Watermark="Jumlah Kas Fisik Aktual di Laci (Rp)" />
+              <TextBox Classes="input-nexora" Text="{Binding CatatanTutupShift}" Watermark="Catatan penutupan atau serah terima..." />
+              <Button Classes="bahaya" Content="Tutup Shift &amp; Rekonsiliasi" Command="{Binding TutupShiftAktifCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Kartu Arus Kas & Laci Manual -->
+        <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Kas Masuk, Kas Keluar, Setor &amp; Buka Laci" Classes="subjudul" />
+            <ComboBox Classes="input-nexora" ItemsSource="{Binding PilihanAktivitasKas}" SelectedItem="{Binding JenisAktivitasKas}" HorizontalAlignment="Stretch" />
+            <TextBox Classes="input-nexora" Text="{Binding NominalAktivitasKas}" Watermark="Nominal (Rp)" />
+            <TextBox Classes="input-nexora" Text="{Binding AlasanAktivitasKas}" Watermark="Alasan atau nomor bukti aktivitas kas..." />
+            <TextBox Classes="input-nexora" Text="{Binding PinOtorisator}" PasswordChar="•" Watermark="PIN Otorisator (jika BukaLaciManual tanpa hak kasir)" />
+            <Button Classes="primer" Content="Catat Aktivitas Kas &amp; Jalankan" Command="{Binding CatatAktivitasKasDanLaciCommand}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Riwayat Shift & Manajemen Akun Kasir -->
+      <Grid ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Riwayat Shift &amp; Selisih Kas" Classes="subjudul" />
+            <DataGrid ItemsSource="{Binding RiwayatShift}" Height="240" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Kode Shift" Binding="{Binding KodeShift}" Width="140" />
+                <DataGridTextColumn Header="Kasir" Binding="{Binding Kasir.NamaLengkap}" Width="120" />
+                <DataGridTextColumn Header="Diharapkan" Binding="{Binding KasDiharapkan, StringFormat='Rp {0:N0}'}" Width="110" />
+                <DataGridTextColumn Header="Aktual" Binding="{Binding KasAktual, StringFormat='Rp {0:N0}'}" Width="110" />
+                <DataGridTextColumn Header="Selisih" Binding="{Binding SelisihKas, StringFormat='Rp {0:N0}'}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Pengguna &amp; Hak Akses Kasir (RBAC)" Classes="subjudul" />
+            <Grid ColumnDefinitions="*,110,120,100">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding NamaPenggunaBaru}" Watermark="Nama Lengkap" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding KodePenggunaBaru}" Watermark="Kode (KASIR02)" Margin="2,0" />
+              <ComboBox Grid.Column="2" Classes="input-nexora" ItemsSource="{Binding DaftarPeran}" SelectedItem="{Binding PeranPenggunaBaru}" Margin="2,0" />
+              <TextBox Grid.Column="3" Classes="input-nexora" Text="{Binding PinPenggunaBaru}" PasswordChar="•" Watermark="PIN" Margin="4,0,0,0" />
+            </Grid>
+            <Button Classes="sekunder" Content="Simpan Akun Pengguna Baru" Command="{Binding TambahPenggunaBaruCommand}" />
+            <DataGrid ItemsSource="{Binding DaftarPengguna}" Height="185" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Kode" Binding="{Binding KodePengguna}" Width="100" />
+                <DataGridTextColumn Header="Nama Lengkap" Binding="{Binding NamaLengkap}" Width="*" />
+                <DataGridTextColumn Header="Peran" Binding="{Binding Peran}" Width="110" />
+                <DataGridCheckBoxColumn Header="Aktif" Binding="{Binding Aktif}" Width="65" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

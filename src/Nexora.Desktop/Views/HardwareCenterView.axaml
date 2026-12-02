@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             xmlns:mod="clr-namespace:Nexora.Application.Model;assembly=Nexora.Application"
+             x:Class="Nexora.Desktop.Views.HardwareCenterView"
+             x:DataType="vm:ViewModelHardwareCenter">
+  <ScrollViewer>
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Margin="0,0,16,0">
+          <TextBlock Text="Pusat Integrasi Perangkat Keras POS" Classes="judul-halaman" />
+          <TextBlock Text="Mendukung adaptor profil terstandar (ESC/POS, WinSpool RAW, Serial RS-232, USB HID Wedge, ZPL). Tidak mengklaim kompatibilitas universal tanpa uji driver." Classes="label-kecil" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="primer" Content="Pindai Port &amp; Printer Lokal" Command="{Binding PindaiPerangkatLokalCommand}" VerticalAlignment="Center" />
+      </Grid>
+
+      <Border Background="{DynamicResource BrushLatarPermukaan}" BorderBrush="{DynamicResource BrushGarisBatas}" BorderThickness="1" CornerRadius="8" Padding="12">
+        <TextBlock Text="{Binding HasilDiagnostikTerakhir}" FontWeight="SemiBold" Foreground="{DynamicResource BrushAksenTeks}" TextWrapping="Wrap" />
+      </Border>
+
+      <Grid ColumnDefinitions="*,*">
+        <!-- Daftar Perangkat Terdeteksi & Tambah Manual -->
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,10,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Daftarkan Perangkat Baru / Profil Kompatibilitas" Classes="subjudul" />
+            <ComboBox Classes="input-nexora" ItemsSource="{Binding KatalogProfil}" SelectedItem="{Binding ProfilKompatibilitasDipilih}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="mod:ProfilKompatibilitasPerangkat">
+                  <TextBlock Text="{Binding NamaProfil}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding ProfilKompatibilitasDipilih.KeteranganDukungan}" Classes="label-kecil" TextWrapping="Wrap" />
+            <TextBox Classes="input-nexora" Text="{Binding NamaPerangkatInput}" Watermark="Nama Perangkat (mis. Printer Kasir Depan)" />
+            <TextBox Classes="input-nexora" Text="{Binding JalurKoneksiInput}" Watermark="Jalur (192.168.1.50:9100 | COM3 | Nama Printer Windows | FILE:struk.bin)" />
+            <Button Classes="primer" Content="Simpan Konfigurasi Perangkat" Command="{Binding SimpanPerangkatCommand}" />
+
+            <TextBlock Text="Antarmuka Terdeteksi di OS (Klik dua kali/Pilih untuk isi form):" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <ListBox ItemsSource="{Binding PerangkatTerdeteksi}" Height="150">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="mod:InfoPerangkatTerdeteksi">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding NamaTampil}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding JalurKoneksi}" FontSize="11" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="sekunder" MinHeight="30" Padding="8,2" Content="Pakai" Command="{Binding $parent[UserControl].((vm:ViewModelHardwareCenter)DataContext).PilihHasilDeteksiKeFormCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <!-- Perangkat Terdaftar & Diagnostik Uji Nyata -->
+        <Border Grid.Column="1" Classes="kartu" Margin="10,0,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Perangkat Terdaftar &amp; Uji Operasional" Classes="subjudul" />
+            <DataGrid ItemsSource="{Binding PerangkatTerdaftar}" SelectedItem="{Binding PerangkatTerpilih}" Height="200" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Perangkat" Binding="{Binding NamaPerangkat}" Width="*" />
+                <DataGridTextColumn Header="Jalur" Binding="{Binding JalurKoneksi}" Width="140" />
+                <DataGridTextColumn Header="Protokol" Binding="{Binding Protokol}" Width="95" />
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusKoneksi}" Width="95" />
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <Grid ColumnDefinitions="*,*,*">
+              <Button Grid.Column="0" Classes="primer" Content="Uji Cetak Struk" Command="{Binding UjiCetakStrukCommand}" Margin="0,0,4,0" />
+              <Button Grid.Column="1" Classes="sekunder" Content="Uji Buka Laci" Command="{Binding UjiBukaLaciCommand}" Margin="2,0" />
+              <Button Grid.Column="2" Classes="sekunder" Content="Baca Timbangan" Command="{Binding UjiTimbanganSerialCommand}" Margin="4,0,0,0" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding MasukanUjiBarcode}" Watermark="Pindai barcode/QR ke kotak ini untuk uji HID..." Margin="0,0,6,0" />
+              <Button Grid.Column="1" Classes="sekunder" Content="Uji Barcode" Command="{Binding UjiPemindaiBarcodeCommand}" />
+            </Grid>
+
+            <TextBlock Text="Log Aktivitas Perangkat Keras" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <DataGrid ItemsSource="{Binding LogPerangkat}" Height="140" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Waktu" Binding="{Binding DicatatPadaUtc, StringFormat='{}{0:HH:mm:ss}'}" Width="80" />
+                <DataGridTextColumn Header="Aksi" Binding="{Binding Aksi}" Width="110" />
+                <DataGridCheckBoxColumn Header="OK" Binding="{Binding Berhasil}" Width="45" />
+                <DataGridTextColumn Header="Pesan" Binding="{Binding Pesan}" Width="*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

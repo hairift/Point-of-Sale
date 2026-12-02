@@ -1,0 +1,298 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+        xmlns:views="clr-namespace:Nexora.Desktop.Views"
+        xmlns:lucide="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
+        x:Class="Nexora.Desktop.Views.MainWindow"
+        x:DataType="vm:ViewModelUtama"
+        Title="NEXORA: Enterprise Point of Sale"
+        Width="1360"
+        Height="860"
+        MinWidth="960"
+        MinHeight="640"
+        Background="{DynamicResource BrushLatarKanvas}">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ViewModelKasirPos">
+      <views:KasirPosView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelShiftDanKas">
+      <views:ShiftDanKasView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelInventoriDanPembelian">
+      <views:InventoriDanPembelianView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelKeuanganDanLaporan">
+      <views:KeuanganDanLaporanView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelPelangganCrm">
+      <views:PelangganCrmView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelRestoranDapur">
+      <views:RestoranDapurView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelRadarAnomali">
+      <views:RadarAnomaliView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelHardwareCenter">
+      <views:HardwareCenterView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ViewModelPengaturanDanBackup">
+      <views:PengaturanDanBackupView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid>
+    <!-- Shell Utama Aplikasi Saat Sudah Login -->
+    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !TerkunciAtauBelumMasuk}">
+      <!-- Rel Navigasi Samping (Deep Slate #172B3A dengan marka aksen Warm Sand) -->
+      <Border Grid.Column="0"
+              Background="{DynamicResource BrushLatarNavigasi}"
+              BorderBrush="{DynamicResource BrushGarisBatas}"
+              BorderThickness="0,0,1,0"
+              Padding="10,14">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Identitas Merek & Tombol Lipat Navigasi -->
+          <StackPanel Grid.Row="0" Spacing="10" Margin="4,0,4,14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel IsVisible="{Binding !NavigasiDiperkecil}" Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource BrushAksenUtama}">
+                    <TextBlock Text="N" FontWeight="Bold" FontSize="16" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock Text="NEXORA" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource BrushTeksNavigasi}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding NamaBisnisHeader}" FontSize="11" Foreground="{DynamicResource BrushAksenHangat}" MaxWidth="168" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="nav-item"
+                      Width="40" Height="40" Padding="0"
+                      HorizontalContentAlignment="Center"
+                      Command="{Binding ToggleNavigasiSampingCommand}"
+                      AutomationProperties.Name="Ubah lebar panel navigasi">
+                <lucide:Lucide Icon="PanelLeftOpen" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+              </Button>
+            </Grid>
+            <Border Height="2" Background="{DynamicResource BrushAksenHangat}" Opacity="0.6" />
+          </StackPanel>
+
+          <!-- Daftar Modul Operasional & Manajemen -->
+          <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="4">
+              <TextBlock Text="OPERASIONAL" IsVisible="{Binding !NavigasiDiperkecil}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushAksenHangat}" Margin="10,4,0,2" />
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiKasirPos}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.KasirPos}" AutomationProperties.Name="Kasir POS (F2)">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiKasirPos}" />
+                  <lucide:Lucide Icon="ShoppingCart" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Kasir POS" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiShiftKas}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.ShiftDanKas}" AutomationProperties.Name="Shift dan Laci Kas">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiShiftKas}" />
+                  <lucide:Lucide Icon="Banknote" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Shift &amp; Kasir" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiRestoranDapur}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.RestoranDanDapur}" AutomationProperties.Name="Meja, Dapur KDS, dan LAN">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiRestoranDapur}" />
+                  <lucide:Lucide Icon="Utensils" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Dapur &amp; Meja" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <TextBlock Text="BISNIS &amp; STOK" IsVisible="{Binding !NavigasiDiperkecil}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushAksenHangat}" Margin="10,10,0,2" />
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiInventori}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.InventoriDanPembelian}" AutomationProperties.Name="Inventori dan Pembelian">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiInventori}" />
+                  <lucide:Lucide Icon="Package" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Inventori &amp; PO" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiKeuangan}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.KeuanganDanLaporan}" AutomationProperties.Name="Keuangan dan Laporan">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiKeuangan}" />
+                  <lucide:Lucide Icon="ChartBar" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Keuangan &amp; Laporan" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiPelanggan}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.PelangganCrm}" AutomationProperties.Name="Pelanggan dan Loyalitas">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiPelanggan}" />
+                  <lucide:Lucide Icon="Users" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Pelanggan &amp; CRM" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <TextBlock Text="KEAMANAN &amp; SISTEM" IsVisible="{Binding !NavigasiDiperkecil}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource BrushAksenHangat}" Margin="10,10,0,2" />
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiRadar}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.RadarAnomali}" AutomationProperties.Name="Radar Anomali dan Audit">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiRadar}" />
+                  <lucide:Lucide Icon="ShieldAlert" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Radar Anomali" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiHardware}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.HardwareCenter}" AutomationProperties.Name="Pusat Perangkat Keras">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiHardware}" />
+                  <lucide:Lucide Icon="Cpu" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Perangkat Keras" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="nav-item" Classes.aktif="{Binding DiPengaturan}" Command="{Binding NavigasiKeCommand}" CommandParameter="{x:Static vm:HalamanNavigasi.PengaturanDanBackup}" AutomationProperties.Name="Pengaturan, Multi-Bisnis, dan Backup">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <Border Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource BrushAksenHangat}" IsVisible="{Binding DiPengaturan}" />
+                  <lucide:Lucide Icon="Settings" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                  <TextBlock Text="Pengaturan &amp; Backup" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Tombol Cepat Tema & Kunci Terminal -->
+          <StackPanel Grid.Row="2" Spacing="6" Margin="0,12,0,0">
+            <Button Classes="nav-item" Command="{Binding ToggleTemaGelapCommand}" AutomationProperties.Name="Ganti Tema Terang atau Gelap">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <lucide:Lucide Icon="SunMoon" Width="18" Height="18" StrokeBrush="{DynamicResource BrushTeksNavigasi}" />
+                <TextBlock Text="{Binding LabelTemaToggle}" IsVisible="{Binding !NavigasiDiperkecil}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="nav-item" Command="{Binding KunciTerminalCommand}" AutomationProperties.Name="Kunci Terminal Kasir (Ctrl+L)">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <lucide:Lucide Icon="LockKeyhole" Width="18" Height="18" StrokeBrush="{DynamicResource BrushAksenHangat}" />
+                <TextBlock Text="Kunci Terminal" IsVisible="{Binding !NavigasiDiperkecil}" Foreground="{DynamicResource BrushAksenHangat}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Area Konten Kanan: Header Konteks + Banner Status + Modul Aktif -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+        <Border Grid.Row="0"
+                Background="{DynamicResource BrushLatarPermukaan}"
+                BorderBrush="{DynamicResource BrushGarisBatas}"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+              <Border Background="{DynamicResource BrushAksenHangat}" CornerRadius="6" Padding="10,4">
+                <TextBlock Text="{Binding NamaBisnisHeader}" FontWeight="Bold" FontSize="{DynamicResource FontKecil}" Foreground="{DynamicResource BrushTeksDiHangat}" />
+              </Border>
+              <TextBlock Text="{Binding StatusShiftHeader}" FontSize="{DynamicResource FontKecil}" Foreground="{DynamicResource BrushTeksSekunder}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="1"
+                       Text="Luring Penuh (SQLCipher Aktif)"
+                       FontSize="{DynamicResource FontKecil}"
+                       Foreground="{DynamicResource BrushAksenTeks}"
+                       FontWeight="SemiBold"
+                       Margin="0,0,18,0"
+                       VerticalAlignment="Center" />
+
+            <TextBlock Grid.Column="2"
+                       Text="{Binding InfoPenggunaHeader}"
+                       FontSize="{DynamicResource FontNormal}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource BrushTeksUtama}"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <!-- Indikator Muat & Pesan Kesalahan Global -->
+        <StackPanel Grid.Row="1" Margin="20,8,20,0" Spacing="6">
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding SedangMemuat}" Height="3" Foreground="{DynamicResource BrushAksenUtama}" />
+          <Border IsVisible="{Binding AdaKesalahan}" Background="{DynamicResource BrushBahayaLatar}" BorderBrush="{DynamicResource BrushBahaya}" BorderThickness="1" CornerRadius="6" Padding="12,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <lucide:Lucide Icon="TriangleAlert" Width="16" Height="16" StrokeBrush="{DynamicResource BrushBahaya}" />
+              <TextBlock Text="{Binding PesanKesalahan}" Foreground="{DynamicResource BrushBahaya}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Konten Modul Aktif -->
+        <ContentControl Grid.Row="2" Content="{Binding KontenAktif}" Margin="20,12,20,16" />
+      </Grid>
+    </Grid>
+
+    <!-- Layar Kunci & Autentikasi PIN Kasir -->
+    <Grid IsVisible="{Binding TerkunciAtauBelumMasuk}" Background="{DynamicResource BrushLatarKanvas}">
+      <Border Classes="kartu" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource BrushLatarNavigasi}">
+              <TextBlock Text="N" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushAksenHangat}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="NEXORA POS" Classes="judul-halaman" />
+              <TextBlock Text="Terminal Perusahaan Luring-Pertama" Classes="label-kecil" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border Height="1" Background="{DynamicResource BrushGarisBatas}" />
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Profil Bisnis Aktif" FontWeight="SemiBold" FontSize="{DynamicResource FontKecil}" Foreground="{DynamicResource BrushTeksUtama}" />
+            <ComboBox Classes="input-nexora"
+                      ItemsSource="{Binding DaftarProfilBisnis}"
+                      SelectedItem="{Binding ProfilBisnisAktif}"
+                      HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Pilih Profil Bisnis">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding NamaBisnis}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Kode Pengguna / Kasir" FontWeight="SemiBold" FontSize="{DynamicResource FontKecil}" Foreground="{DynamicResource BrushTeksUtama}" />
+            <TextBox Classes="input-nexora"
+                     Text="{Binding KodePenggunaLogin}"
+                     Watermark="Contoh: OWNER01 atau KASIR01"
+                     AutomationProperties.Name="Kode Pengguna" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="PIN Keamanan" FontWeight="SemiBold" FontSize="{DynamicResource FontKecil}" Foreground="{DynamicResource BrushTeksUtama}" />
+            <TextBox Classes="input-nexora"
+                     Text="{Binding PinLogin}"
+                     PasswordChar="•"
+                     Watermark="Masukkan PIN (bawaan: 123456 / 112233)"
+                     AutomationProperties.Name="PIN Keamanan" />
+          </StackPanel>
+
+          <Border IsVisible="{Binding AdaKesalahan}" Background="{DynamicResource BrushBahayaLatar}" BorderBrush="{DynamicResource BrushBahaya}" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <lucide:Lucide Icon="TriangleAlert" Width="16" Height="16" StrokeBrush="{DynamicResource BrushBahaya}" />
+              <TextBlock Text="{Binding PesanKesalahan}" Foreground="{DynamicResource BrushBahaya}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Button Classes="primer"
+                  Content="Masuk ke Terminal POS"
+                  Command="{Binding MasukDenganPinCommand}"
+                  IsDefault="True"
+                  HorizontalAlignment="Stretch"
+                  AutomationProperties.Name="Masuk ke Terminal POS" />
+
+          <TextBlock Text="Pintasan Terminal: F2 Cari Produk · F4 Bayar · F8 Parkir · F9 Laci Kas · Ctrl+L Kunci"
+                     Classes="label-kecil"
+                     TextWrapping="Wrap"
+                     HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

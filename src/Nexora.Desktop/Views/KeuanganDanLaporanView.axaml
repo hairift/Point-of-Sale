@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexora.Desktop.ViewModels"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:lucide="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
+             x:Class="Nexora.Desktop.Views.KeuanganDanLaporanView"
+             x:DataType="vm:ViewModelKeuanganDanLaporan">
+  <ScrollViewer>
+    <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+        <TextBlock Text="Keuangan &amp; Laporan Bisnis" Classes="judul-halaman" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <ComboBox Grid.Column="1" Classes="input-nexora" ItemsSource="{Binding PilihanRentang}" SelectedItem="{Binding RentangDipilih}" Width="145" Margin="0,0,8,0" />
+        <Button Grid.Column="2" Classes="sekunder" Padding="12,8" Command="{Binding EksporCsvCommand}" Margin="0,0,6,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <lucide:Lucide Icon="FileText" Width="16" Height="16" StrokeBrush="{DynamicResource BrushTeksUtama}" />
+            <TextBlock Text="CSV" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="3" Classes="sekunder" Padding="12,8" Command="{Binding EksporExcelCommand}" Margin="0,0,6,0">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <lucide:Lucide Icon="FileSpreadsheet" Width="16" Height="16" StrokeBrush="{DynamicResource BrushTeksUtama}" />
+            <TextBlock Text="Excel" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="4" Classes="primer" Padding="14,8" Command="{Binding EksporPdfCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <lucide:Lucide Icon="HardDriveDownload" Width="16" Height="16" StrokeBrush="#FFFFFF" />
+            <TextBlock Text="Ekspor PDF" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <Border IsVisible="{Binding AdaStatus}" Background="{DynamicResource BrushSuksesLatar}" CornerRadius="6" Padding="10">
+        <TextBlock Text="{Binding PesanStatus}" Foreground="{DynamicResource BrushSukses}" TextWrapping="Wrap" />
+      </Border>
+
+      <!-- Pita Metrik Keuangan Nyata dari SQLite -->
+      <Grid ColumnDefinitions="*,*,*,*,*,*">
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,6,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Penjualan Bersih" Classes="label-kecil" />
+            <TextBlock Text="{Binding PenjualanBersihTampil}" FontSize="17" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="kartu" Margin="3,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="HPP Aktual" Classes="label-kecil" />
+            <TextBlock Text="{Binding HppTampil}" FontSize="17" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="kartu" Margin="3,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Laba Kotor" Classes="label-kecil" />
+            <TextBlock Text="{Binding LabaKotorTampil}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushAksenTeks}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Classes="kartu" Margin="3,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Laba Bersih" Classes="label-kecil" />
+            <TextBlock Text="{Binding LabaBersihTampil}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushSukses}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="kartu" Margin="3,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Pajak Terkumpul" Classes="label-kecil" />
+            <TextBlock Text="{Binding PajakTampil}" FontSize="17" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="5" Classes="kartu" Margin="6,0,0,0">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Arus Kas Bersih" Classes="label-kecil" />
+            <TextBlock Text="{Binding ArusKasTampil}" FontSize="17" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Grafik Penjualan Harian LiveCharts2 (atau Empty State Jujur bila 0 Transaksi) -->
+      <Border Classes="kartu" Height="270">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Text="Penjualan Bersih &amp; Laba Kotor Harian (Berdasarkan Catatan Faktur Sah)" Classes="subjudul" Margin="0,0,0,8" />
+          <lvc:CartesianChart Grid.Row="1"
+                              Series="{Binding SeriGrafikPenjualan}"
+                              XAxes="{Binding SumbuX}"
+                              IsVisible="{Binding !BelumAdaDataGrafik}" />
+          <StackPanel Grid.Row="1" IsVisible="{Binding BelumAdaDataGrafik}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+            <TextBlock Text="Belum ada transaksi selesai pada rentang tanggal ini." FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="Grafik penjualan dan laba kotor akan otomatis terisi setelah transaksi checkout tercatat." Classes="label-kecil" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Tabel Rekonsiliasi Pembayaran, Performa Kasir & Valuasi Stok -->
+      <Grid ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,8,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Rekonsiliasi Metode Pembayaran" Classes="subjudul" />
+            <DataGrid ItemsSource="{Binding RekonsiliasiPembayaran}" Height="180" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Metode" Binding="{Binding Metode}" Width="*" />
+                <DataGridTextColumn Header="Frekuensi" Binding="{Binding JumlahPembayaran}" Width="90" />
+                <DataGridTextColumn Header="Total Tercatat" Binding="{Binding TotalNominalTercatat, StringFormat='Rp {0:N0}'}" Width="130" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="kartu" Margin="8,0,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Performa Kasir &amp; Akurasi Kas" Classes="subjudul" />
+            <DataGrid ItemsSource="{Binding PerformaKasir}" Height="180" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Kasir" Binding="{Binding NamaKasir}" Width="*" />
+                <DataGridTextColumn Header="Trx" Binding="{Binding JumlahTransaksi}" Width="70" />
+                <DataGridTextColumn Header="Omzet" Binding="{Binding TotalPenjualan, StringFormat='Rp {0:N0}'}" Width="115" />
+                <DataGridTextColumn Header="Void" Binding="{Binding JumlahPembatalan}" Width="70" />
+                <DataGridTextColumn Header="Selisih Kas" Binding="{Binding TotalSelisihKas, StringFormat='Rp {0:N0}'}" Width="115" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Beban Operasional & Anggaran -->
+      <Grid ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="kartu" Margin="0,0,8,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Catat Beban Operasional" Classes="subjudul" />
+            <Grid ColumnDefinitions="150,*,120,Auto">
+              <TextBox Grid.Column="0" Classes="input-nexora" Text="{Binding KategoriBebanInput}" Watermark="Kategori" Margin="0,0,4,0" />
+              <TextBox Grid.Column="1" Classes="input-nexora" Text="{Binding DeskripsiBebanInput}" Watermark="Keterangan Beban" Margin="2,0" />
+              <TextBox Grid.Column="2" Classes="input-nexora" Text="{Binding NominalBebanInput}" Watermark="Nominal" Margin="2,0" />
+              <Button Grid.Column="3" Classes="primer" Content="Catat" Command="{Binding CatatBebanBaruCommand}" Margin="4,0,0,0" />
+            </Grid>
+            <DataGrid ItemsSource="{Binding DaftarBeban}" Height="165" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Kategori" Binding="{Binding KategoriBeban}" Width="130" />
+                <DataGridTextColumn Header="Deskripsi" Binding="{Binding Deskripsi}" Width="*" />
+                <DataGridTextColumn Header="Nominal" Binding="{Binding Nominal, StringFormat='Rp {0:N0}'}" Width="110" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="kartu" Margin="8,0,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Valuasi Persediaan (FIFO vs Rata-Rata Tertimbang)" Classes="subjudul" />
+            <DataGrid ItemsSource="{Binding ValuasiInventori}" Height="215" IsReadOnly="True" AutoGenerateColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="95" />
+                <DataGridTextColumn Header="Produk" Binding="{Binding NamaProduk}" Width="*" />
+                <DataGridTextColumn Header="Unit" Binding="{Binding TotalUnitTersedia, StringFormat='{}{0:0.##}'}" Width="65" />
+                <DataGridTextColumn Header="Nilai FIFO" Binding="{Binding NilaiFifo, StringFormat='Rp {0:N0}'}" Width="110" />
+                <DataGridTextColumn Header="Potensi Jual" Binding="{Binding PotensiNilaiJual, StringFormat='Rp {0:N0}'}" Width="115" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
