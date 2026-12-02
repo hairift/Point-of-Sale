@@ -52,11 +52,19 @@ chmod +x "$DMG_STAGE/Buka_Terminal_Jika_Diblokir_Gatekeeper.command"
 
 mkdir -p "$OUT_DIR"
 SUFFIX="macOS-${ARCH}"
-hdiutil create \
-  -volname "NEXORA ${VERSI}" \
-  -srcfolder "$DMG_STAGE" \
-  -ov \
-  -format UDZO \
-  "$OUT_DIR/Nexora-v${VERSI}-${SUFFIX}.dmg"
+DMG_OUT="$OUT_DIR/Nexora-v${VERSI}-${SUFFIX}.dmg"
+for coba in 1 2 3; do
+  if hdiutil create \
+    -volname "NEXORA ${VERSI}" \
+    -srcfolder "$DMG_STAGE" \
+    -ov \
+    -format UDZO \
+    "$DMG_OUT"; then
+    break
+  fi
+  echo "hdiutil sibuk (percobaan $coba/3), mencoba ulang..."
+  sleep 3
+  [ "$coba" -eq 3 ] && exit 1
+done
 
 echo "Disk image DMG selesai dibuat: $OUT_DIR/Nexora-v${VERSI}-${SUFFIX}.dmg"
